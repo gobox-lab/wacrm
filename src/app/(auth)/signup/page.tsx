@@ -83,6 +83,10 @@ function SignupPageInner() {
       options: {
         data: {
           full_name: fullName,
+          // GOBOX: el Auth es compartido con la plataforma; solo los registros
+          // con app = 'wacrm' disparan el alta de cuenta/perfil en wacrm
+          // (trigger wacrm_on_auth_user_created).
+          app: "wacrm",
         },
         emailRedirectTo,
       },

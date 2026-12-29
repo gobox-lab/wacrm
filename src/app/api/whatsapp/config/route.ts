@@ -30,6 +30,7 @@ import { resolveVerifyTokenForSave } from '@/lib/whatsapp/verify-token'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
 import { getSessionUser, resolveProfileAccountId } from '@/lib/auth/session-user'
+import { DB_SCHEMA } from '@/lib/supabase/schema'
 
 const t = getT('Api')
 
@@ -41,7 +42,8 @@ function supabaseAdmin() {
   if (!_adminClient) {
     _adminClient = createAdminClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { db: { schema: DB_SCHEMA } },
     )
   }
   return _adminClient

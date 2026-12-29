@@ -55,48 +55,48 @@ describe("resolveMetaMediaLink", () => {
   it("signs the account's own media for long enough for Meta to fetch it", async () => {
     const d = deps();
     const link = await resolveMetaMediaLink(
-      `/api/media/chat-media/account-${ACCOUNT}/1-a.png`,
+      `/api/media/wacrm-chat-media/account-${ACCOUNT}/1-a.png`,
       ACCOUNT,
       d,
     );
     expect(d.signObject).toHaveBeenCalledWith(
-      "chat-media",
+      "wacrm-chat-media",
       `account-${ACCOUNT}/1-a.png`,
       META_MEDIA_URL_TTL_SECONDS,
     );
     expect(META_MEDIA_URL_TTL_SECONDS).toBeGreaterThanOrEqual(60 * 60);
-    expect(link).toContain("/object/sign/chat-media/");
+    expect(link).toContain("/object/sign/wacrm-chat-media/");
   });
 
   it("signs legacy public URLs too", async () => {
     const d = deps();
     await resolveMetaMediaLink(
-      `https://abc.supabase.co/storage/v1/object/public/flow-media/${TEAMMATE}/f.mp4`,
+      `https://abc.supabase.co/storage/v1/object/public/wacrm-flow-media/${TEAMMATE}/f.mp4`,
       ACCOUNT,
       d,
     );
-    expect(d.signObject).toHaveBeenCalledWith("flow-media", `${TEAMMATE}/f.mp4`, META_MEDIA_URL_TTL_SECONDS);
+    expect(d.signObject).toHaveBeenCalledWith("wacrm-flow-media", `${TEAMMATE}/f.mp4`, META_MEDIA_URL_TTL_SECONDS);
   });
 
   it("refuses another account's media without signing it", async () => {
     const d = deps();
     await expect(
-      resolveMetaMediaLink(`/api/media/chat-media/account-${OTHER}/1-a.png`, ACCOUNT, d),
+      resolveMetaMediaLink(`/api/media/wacrm-chat-media/account-${OTHER}/1-a.png`, ACCOUNT, d),
     ).rejects.toBeInstanceOf(MediaAccessError);
     await expect(
-      resolveMetaMediaLink(`/api/media/avatars/${STRANGER}/avatar.png`, ACCOUNT, d),
+      resolveMetaMediaLink(`/api/media/wacrm-avatars/${STRANGER}/avatar.png`, ACCOUNT, d),
     ).rejects.toBeInstanceOf(MediaAccessError);
     expect(d.signObject).not.toHaveBeenCalled();
   });
 
   it("does not serve a cached signature to another account", async () => {
-    const url = `/api/media/chat-media/account-${ACCOUNT}/1-a.png`;
+    const url = `/api/media/wacrm-chat-media/account-${ACCOUNT}/1-a.png`;
     await resolveMetaMediaLink(url, ACCOUNT, deps());
     await expect(resolveMetaMediaLink(url, OTHER, deps())).rejects.toBeInstanceOf(MediaAccessError);
   });
 
   it("reuses a fresh signature and re-signs once half of it has elapsed", async () => {
-    const url = `/api/media/chat-media/account-${ACCOUNT}/1-a.png`;
+    const url = `/api/media/wacrm-chat-media/account-${ACCOUNT}/1-a.png`;
     const first = deps(0);
     await resolveMetaMediaLink(url, ACCOUNT, first);
     await resolveMetaMediaLink(url, ACCOUNT, first);
@@ -111,7 +111,7 @@ describe("resolveMetaMediaLink", () => {
     const d = deps();
     d.signObject.mockResolvedValueOnce(null);
     await expect(
-      resolveMetaMediaLink(`/api/media/chat-media/account-${ACCOUNT}/missing.png`, ACCOUNT, d),
+      resolveMetaMediaLink(`/api/media/wacrm-chat-media/account-${ACCOUNT}/missing.png`, ACCOUNT, d),
     ).rejects.toBeInstanceOf(MediaAccessError);
   });
 });

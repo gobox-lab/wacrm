@@ -509,7 +509,7 @@ export function TemplateManager() {
     }
     setUploadingHeader(true);
     try {
-      const { mediaUrl } = await uploadAccountMedia('chat-media', file);
+      const { mediaUrl } = await uploadAccountMedia('wacrm-chat-media', file);
       setForm((f) => ({ ...f, header_media_url: mediaUrl }));
       toast.success(t('toastUploadSuccess'));
     } catch (err) {

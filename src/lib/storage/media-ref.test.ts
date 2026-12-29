@@ -15,35 +15,35 @@ const ACCOUNT = "11111111-2222-3333-4444-555555555555";
 const USER = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 
 describe("parseMediaObject", () => {
-  it("resolves a chat-media object to its account", () => {
-    expect(parseMediaObject("chat-media", [`account-${ACCOUNT}`, "inbound", "1-a.jpg"])).toEqual({
-      bucket: "chat-media",
+  it("resolves a wacrm-chat-media object to its account", () => {
+    expect(parseMediaObject("wacrm-chat-media", [`account-${ACCOUNT}`, "inbound", "1-a.jpg"])).toEqual({
+      bucket: "wacrm-chat-media",
       path: `account-${ACCOUNT}/inbound/1-a.jpg`,
       owner: { kind: "account", id: ACCOUNT },
     });
   });
 
   it("resolves an avatar to the user that owns it", () => {
-    expect(parseMediaObject("avatars", [USER, "avatar-1.png"])?.owner).toEqual({
+    expect(parseMediaObject("wacrm-avatars", [USER, "avatar-1.png"])?.owner).toEqual({
       kind: "user",
       id: USER,
     });
   });
 
-  it("accepts both folder shapes in flow-media", () => {
-    expect(parseMediaObject("flow-media", [`account-${ACCOUNT}`, "f.mp4"])?.owner.kind).toBe("account");
-    expect(parseMediaObject("flow-media", [USER, "f.mp4"])?.owner.kind).toBe("user");
+  it("accepts both folder shapes in wacrm-flow-media", () => {
+    expect(parseMediaObject("wacrm-flow-media", [`account-${ACCOUNT}`, "f.mp4"])?.owner.kind).toBe("account");
+    expect(parseMediaObject("wacrm-flow-media", [USER, "f.mp4"])?.owner.kind).toBe("user");
   });
 
   it("refuses folder shapes a bucket never uses", () => {
-    expect(parseMediaObject("chat-media", [USER, "a.png"])).toBeNull();
-    expect(parseMediaObject("avatars", [`account-${ACCOUNT}`, "a.png"])).toBeNull();
-    expect(parseMediaObject("chat-media", ["account-not-a-uuid", "a.png"])).toBeNull();
+    expect(parseMediaObject("wacrm-chat-media", [USER, "a.png"])).toBeNull();
+    expect(parseMediaObject("wacrm-avatars", [`account-${ACCOUNT}`, "a.png"])).toBeNull();
+    expect(parseMediaObject("wacrm-chat-media", ["account-not-a-uuid", "a.png"])).toBeNull();
   });
 
   it("refuses unknown buckets and bare folders", () => {
     expect(parseMediaObject("secrets", [`account-${ACCOUNT}`, "a.png"])).toBeNull();
-    expect(parseMediaObject("chat-media", [`account-${ACCOUNT}`])).toBeNull();
+    expect(parseMediaObject("wacrm-chat-media", [`account-${ACCOUNT}`])).toBeNull();
   });
 
   it.each([
@@ -56,13 +56,13 @@ describe("parseMediaObject", () => {
     [[`account-${ACCOUNT}`, "x%00.png"]],
     [[`account-${ACCOUNT}`, "%E0%A4%A"]],
   ])("refuses traversal and malformed segments %j", (segments) => {
-    expect(parseMediaObject("chat-media", segments)).toBeNull();
+    expect(parseMediaObject("wacrm-chat-media", segments)).toBeNull();
   });
 });
 
 describe("parseMediaUrl", () => {
   it("parses the media route form", () => {
-    expect(parseMediaUrl(`/api/media/chat-media/account-${ACCOUNT}/1-a%20b.pdf?x=1`)?.path).toBe(
+    expect(parseMediaUrl(`/api/media/wacrm-chat-media/account-${ACCOUNT}/1-a%20b.pdf?x=1`)?.path).toBe(
       `account-${ACCOUNT}/1-a b.pdf`,
     );
   });
@@ -70,9 +70,9 @@ describe("parseMediaUrl", () => {
   it("parses a legacy public bucket URL from any host", () => {
     expect(
       parseMediaUrl(
-        `https://abc.supabase.co/storage/v1/object/public/avatars/${USER}/avatar-1.png`,
+        `https://abc.supabase.co/storage/v1/object/public/wacrm-avatars/${USER}/avatar-1.png`,
       ),
-    ).toMatchObject({ bucket: "avatars", path: `${USER}/avatar-1.png` });
+    ).toMatchObject({ bucket: "wacrm-avatars", path: `${USER}/avatar-1.png` });
   });
 
   it("ignores external URLs, the WhatsApp proxy and other buckets", () => {
@@ -81,7 +81,7 @@ describe("parseMediaUrl", () => {
     expect(
       parseMediaUrl(`https://abc.supabase.co/storage/v1/object/public/other/account-${ACCOUNT}/a.png`),
     ).toBeNull();
-    expect(parseMediaUrl(`/api/media/chat-media/account-${ACCOUNT}/../../x`)).toBeNull();
+    expect(parseMediaUrl(`/api/media/wacrm-chat-media/account-${ACCOUNT}/../../x`)).toBeNull();
     expect(parseMediaUrl(null)).toBeNull();
   });
 });
@@ -90,9 +90,9 @@ describe("legacy URL rewriting", () => {
   it("rewrites a legacy public URL to the media route, like migration 069", () => {
     expect(
       stable(
-        `https://abc.supabase.co/storage/v1/object/public/chat-media/account-${ACCOUNT}/1-a%20b.pdf?download=1`,
+        `https://abc.supabase.co/storage/v1/object/public/wacrm-chat-media/account-${ACCOUNT}/1-a%20b.pdf?download=1`,
       ),
-    ).toBe(`/api/media/chat-media/account-${ACCOUNT}/1-a%20b.pdf`);
+    ).toBe(`/api/media/wacrm-chat-media/account-${ACCOUNT}/1-a%20b.pdf`);
   });
 
   it("leaves everything else alone", () => {
@@ -101,8 +101,8 @@ describe("legacy URL rewriting", () => {
   });
 
   it("round-trips through mediaProxyUrl", () => {
-    const url = mediaProxyUrl("flow-media", `account-${ACCOUNT}/1-file name.png`);
-    expect(url).toBe(`/api/media/flow-media/account-${ACCOUNT}/1-file%20name.png`);
+    const url = mediaProxyUrl("wacrm-flow-media", `account-${ACCOUNT}/1-file name.png`);
+    expect(url).toBe(`/api/media/wacrm-flow-media/account-${ACCOUNT}/1-file%20name.png`);
     expect(stable(url)).toBe(url);
   });
 });
@@ -110,8 +110,8 @@ describe("legacy URL rewriting", () => {
 describe("isSendableMediaUrl", () => {
   it("accepts http(s) and media route URLs only", () => {
     expect(isSendableMediaUrl("https://cdn.example.com/a.png")).toBe(true);
-    expect(isSendableMediaUrl(`/api/media/chat-media/account-${ACCOUNT}/a.png`)).toBe(true);
-    expect(isSendableMediaUrl("/api/media/chat-media/nope/a.png")).toBe(false);
+    expect(isSendableMediaUrl(`/api/media/wacrm-chat-media/account-${ACCOUNT}/a.png`)).toBe(true);
+    expect(isSendableMediaUrl("/api/media/wacrm-chat-media/nope/a.png")).toBe(false);
     expect(isSendableMediaUrl("ftp://x/a.png")).toBe(false);
   });
 });

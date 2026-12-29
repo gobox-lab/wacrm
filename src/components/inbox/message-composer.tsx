@@ -60,7 +60,7 @@ import { QuickReplyPicker } from "./quick-reply-picker";
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
 
 /** Supabase Storage bucket holding agent-sent chat attachments (migration 023). */
-export const CHAT_MEDIA_BUCKET = "chat-media" as const;
+export const CHAT_MEDIA_BUCKET = "wacrm-chat-media" as const;
 
 /** Meta caps media captions at 1024 chars. Enforced here and in the send route. */
 export const MEDIA_CAPTION_MAX = 1024;

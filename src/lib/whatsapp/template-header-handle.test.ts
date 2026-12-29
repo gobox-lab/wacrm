@@ -117,13 +117,13 @@ describe('ensureMediaHeaderHandle', () => {
       const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => mediaResponse('image/jpeg', 2048));
       vi.stubGlobal('fetch', fetchMock);
       const p = payload({
-        header_media_url: `/api/media/chat-media/account-${ACCOUNT_ID}/1-header.jpg`,
+        header_media_url: `/api/media/wacrm-chat-media/account-${ACCOUNT_ID}/1-header.jpg`,
       });
       await ensureMediaHeaderHandle(p, 'tok', ACCOUNT_ID);
       expect(fetchMock.mock.calls[0][0]).toBe(
-        `https://abc.supabase.co/storage/v1/object/sign/chat-media/account-${ACCOUNT_ID}/1-header.jpg?token=t`,
+        `https://abc.supabase.co/storage/v1/object/sign/wacrm-chat-media/account-${ACCOUNT_ID}/1-header.jpg?token=t`,
       );
-      expect(p.header_media_url).toBe(`/api/media/chat-media/account-${ACCOUNT_ID}/1-header.jpg`);
+      expect(p.header_media_url).toBe(`/api/media/wacrm-chat-media/account-${ACCOUNT_ID}/1-header.jpg`);
       expect(p.header_handle).toBe('HANDLE123');
     });
 
@@ -132,7 +132,7 @@ describe('ensureMediaHeaderHandle', () => {
       const fetchMock = vi.fn<(url: string) => Promise<Response>>(async () => mediaResponse('image/jpeg', 2048));
       vi.stubGlobal('fetch', fetchMock);
       const p = payload({
-        header_media_url: '/api/media/chat-media/account-99999999-8888-7777-6666-555555555555/1-header.jpg',
+        header_media_url: '/api/media/wacrm-chat-media/account-99999999-8888-7777-6666-555555555555/1-header.jpg',
       });
       await expect(ensureMediaHeaderHandle(p, 'tok', ACCOUNT_ID)).rejects.toThrow(/another account/);
       expect(fetchMock).not.toHaveBeenCalled();
@@ -230,7 +230,7 @@ describe('ensureMediaHeaderHandle', () => {
       expect(uploadResumableMedia).not.toHaveBeenCalled();
     });
 
-    it('allows documents above the 16 MB chat-media bucket cap (Meta allows 100 MB)', async () => {
+    it('allows documents above the 16 MB wacrm-chat-media bucket cap (Meta allows 100 MB)', async () => {
       vi.stubEnv('META_APP_ID', 'app-1');
       vi.stubGlobal('fetch', vi.fn(async () => mediaResponse('application/pdf', 40 * MB)));
       await ensureMediaHeaderHandle(doc(), 'tok', ACCOUNT_ID);

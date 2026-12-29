@@ -124,7 +124,7 @@ export function ProfileForm() {
           pendingAvatar.name.split('.').pop()?.toLowerCase() || 'png';
         const path = `${user.id}/avatar-${Date.now()}.${ext}`;
         const { error: uploadError } = await supabase.storage
-          .from('avatars')
+          .from('wacrm-avatars')
           .upload(path, pendingAvatar, {
             cacheControl: '3600',
             upsert: true,
@@ -133,7 +133,7 @@ export function ProfileForm() {
         if (uploadError) {
           throw new Error(t('uploadFailed', { message: uploadError.message }));
         }
-        nextAvatarUrl = mediaProxyUrl('avatars', path);
+        nextAvatarUrl = mediaProxyUrl('wacrm-avatars', path);
       } else if (removeAvatar) {
         nextAvatarUrl = null;
       }

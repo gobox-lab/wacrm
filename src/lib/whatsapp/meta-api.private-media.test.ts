@@ -47,7 +47,7 @@ const BASE = { phoneNumberId: "pn", accessToken: "tok", to: "15551230000", accou
 const TEMPLATE = {
   name: "promo",
   header_type: "image",
-  header_media_url: `/api/media/chat-media/account-${ACCOUNT}/1-header.jpg`,
+  header_media_url: `/api/media/wacrm-chat-media/account-${ACCOUNT}/1-header.jpg`,
   body_text: "Hi",
 } as unknown as MessageTemplate;
 
@@ -63,17 +63,17 @@ describe("Meta sends of private bucket media", () => {
     await sendMediaMessage({
       ...BASE,
       kind: "image",
-      link: `/api/media/chat-media/account-${ACCOUNT}/1-a.jpg`,
+      link: `/api/media/wacrm-chat-media/account-${ACCOUNT}/1-a.jpg`,
     });
-    expect(h.signed).toEqual([`chat-media/account-${ACCOUNT}/1-a.jpg`]);
+    expect(h.signed).toEqual([`wacrm-chat-media/account-${ACCOUNT}/1-a.jpg`]);
     expect((body?.image as { link: string }).link).toMatch(
-      /^https:\/\/abc\.supabase\.co\/storage\/v1\/object\/sign\/chat-media\/.*ttl=86400$/,
+      /^https:\/\/abc\.supabase\.co\/storage\/v1\/object\/sign\/wacrm-chat-media\/.*ttl=86400$/,
     );
   });
 
   it("refuses to sign another account's media", async () => {
     await expect(
-      sendMediaMessage({ ...BASE, kind: "image", link: `/api/media/chat-media/account-${OTHER}/1-a.jpg` }),
+      sendMediaMessage({ ...BASE, kind: "image", link: `/api/media/wacrm-chat-media/account-${OTHER}/1-a.jpg` }),
     ).rejects.toThrow(/another account/);
     expect(h.signed).toEqual([]);
     expect(body).toBeNull();
@@ -81,7 +81,7 @@ describe("Meta sends of private bucket media", () => {
 
   it("signs a template's stored media header", async () => {
     await sendTemplateMessage({ ...BASE, templateName: "promo", template: TEMPLATE });
-    expect(headerLink()).toContain("/object/sign/chat-media/");
+    expect(headerLink()).toContain("/object/sign/wacrm-chat-media/");
   });
 
   it("signs a legacy public URL passed as a header override", async () => {
@@ -90,11 +90,11 @@ describe("Meta sends of private bucket media", () => {
       templateName: "promo",
       template: TEMPLATE,
       messageParams: {
-        headerMediaUrl: `https://abc.supabase.co/storage/v1/object/public/flow-media/account-${ACCOUNT}/2-b.jpg`,
+        headerMediaUrl: `https://abc.supabase.co/storage/v1/object/public/wacrm-flow-media/account-${ACCOUNT}/2-b.jpg`,
       },
     });
-    expect(h.signed).toEqual([`flow-media/account-${ACCOUNT}/2-b.jpg`]);
-    expect(headerLink()).toContain("/object/sign/flow-media/");
+    expect(h.signed).toEqual([`wacrm-flow-media/account-${ACCOUNT}/2-b.jpg`]);
+    expect(headerLink()).toContain("/object/sign/wacrm-flow-media/");
   });
 
   it("leaves external header links alone", async () => {

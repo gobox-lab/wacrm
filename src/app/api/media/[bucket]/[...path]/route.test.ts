@@ -88,30 +88,30 @@ beforeEach(() => {
 
 describe('GET /api/media/[bucket]/[...path]', () => {
   it('redirects a member to a short-lived signed URL for their account media', async () => {
-    const res = await call('chat-media', [`account-${ACCOUNT}`, 'inbound', '1-a.jpg'])
+    const res = await call('wacrm-chat-media', [`account-${ACCOUNT}`, 'inbound', '1-a.jpg'])
     expect(res.status).toBe(302)
     expect(res.headers.get('location')).toBe(
-      `https://abc.supabase.co/storage/v1/object/sign/chat-media/account-${ACCOUNT}/inbound/1-a.jpg?token=t`,
+      `https://abc.supabase.co/storage/v1/object/sign/wacrm-chat-media/account-${ACCOUNT}/inbound/1-a.jpg?token=t`,
     )
     expect(res.headers.get('cache-control')).toMatch(/^private/)
     expect(h.signed).toEqual([
-      { bucket: 'chat-media', path: `account-${ACCOUNT}/inbound/1-a.jpg`, ttl: 15 * 60 },
+      { bucket: 'wacrm-chat-media', path: `account-${ACCOUNT}/inbound/1-a.jpg`, ttl: 15 * 60 },
     ])
   })
 
   it("lets a member read a teammate's avatar", async () => {
-    const res = await call('avatars', [TEAMMATE, 'avatar-1.png'])
+    const res = await call('wacrm-avatars', [TEAMMATE, 'avatar-1.png'])
     expect(res.status).toBe(302)
   })
 
   it("refuses another account's media without signing it", async () => {
-    const res = await call('chat-media', [`account-${OTHER}`, '1-a.jpg'])
+    const res = await call('wacrm-chat-media', [`account-${OTHER}`, '1-a.jpg'])
     expect(res.status).toBe(404)
     expect(h.signed).toHaveLength(0)
   })
 
   it("refuses an avatar of a user in another account", async () => {
-    const res = await call('avatars', [STRANGER, 'avatar-1.png'])
+    const res = await call('wacrm-avatars', [STRANGER, 'avatar-1.png'])
     expect(res.status).toBe(404)
     expect(h.signed).toHaveLength(0)
   })
@@ -121,7 +121,7 @@ describe('GET /api/media/[bucket]/[...path]', () => {
     [[`account-${ACCOUNT}`, '%2e%2e', `account-${OTHER}`, 'x.png']],
     [[`account-${ACCOUNT}`, `..%2faccount-${OTHER}%2fx.png`]],
   ])('refuses path traversal %j', async (path) => {
-    const res = await call('chat-media', path)
+    const res = await call('wacrm-chat-media', path)
     expect(res.status).toBe(404)
     expect(h.signed).toHaveLength(0)
   })
@@ -133,20 +133,20 @@ describe('GET /api/media/[bucket]/[...path]', () => {
 
   it('returns 401 without a session', async () => {
     h.session = 'none'
-    const res = await call('chat-media', [`account-${ACCOUNT}`, '1-a.jpg'])
+    const res = await call('wacrm-chat-media', [`account-${ACCOUNT}`, '1-a.jpg'])
     expect(res.status).toBe(401)
     expect(h.signed).toHaveLength(0)
   })
 
   it("authorizes API keys against the key's account", async () => {
     h.apiKeyAccount = ACCOUNT
-    const ok = await call('chat-media', [`account-${ACCOUNT}`, '1-a.jpg'], {
+    const ok = await call('wacrm-chat-media', [`account-${ACCOUNT}`, '1-a.jpg'], {
       authorization: 'Bearer wacrm_live_x',
     })
     expect(ok.status).toBe(302)
 
     h.apiKeyAccount = OTHER
-    const refused = await call('chat-media', [`account-${ACCOUNT}`, '1-a.jpg'], {
+    const refused = await call('wacrm-chat-media', [`account-${ACCOUNT}`, '1-a.jpg'], {
       authorization: 'Bearer wacrm_live_x',
     })
     expect(refused.status).toBe(404)
@@ -154,7 +154,7 @@ describe('GET /api/media/[bucket]/[...path]', () => {
 
   it('returns 404 when the object does not exist', async () => {
     h.signError = true
-    const res = await call('chat-media', [`account-${ACCOUNT}`, 'gone.jpg'])
+    const res = await call('wacrm-chat-media', [`account-${ACCOUNT}`, 'gone.jpg'])
     expect(res.status).toBe(404)
   })
 })

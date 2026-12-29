@@ -36,7 +36,7 @@ export interface MirrorStorage {
 }
 
 /** Bucket the composer already writes to; inbound joins it. */
-export const MIRROR_BUCKET = "chat-media" as const;
+export const MIRROR_BUCKET = "wacrm-chat-media" as const;
 
 /**
  * Second path segment for mirrored inbound objects, so a bucket listing

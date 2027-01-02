@@ -18,6 +18,10 @@ Nunca se tocan objetos de `public` (tablas `crm_*`, `whatsapp_*`, etc. de GOBOX)
 
 1. **Migraciones** (desde `gobox-proveedor`): `supabase db push` aplica
    `20261229190000_wacrm_init.sql` y `20261229190100_wacrm_gobox_miembros.sql`.
+   La migración busca el tipo `vector` en `extensions` (su `search_path` es
+   `wacrm, extensions`). Si la base GOBOX tiene pgvector en `public`, moverlo
+   una vez antes del push (es seguro si nada fuera de wacrm lo usa):
+   `ALTER EXTENSION vector SET SCHEMA extensions;`
 2. **Exponer el schema**: Supabase → Project Settings → Data API →
    *Exposed schemas* → agregar `wacrm`.
 3. **Miembros** (SQL Editor):

@@ -46,6 +46,14 @@ def transform(sql: str) -> str:
     # Realtime
     s = re.sub(r"(ADD\s+TABLE\s+)(?!wacrm\.)(\w+)", r"\1wacrm.\2", s, flags=re.I)
     s = re.sub(r"(pubname\s*=\s*'supabase_realtime'\s+AND\s+)(tablename\s*=)", r"\1schemaname = 'wacrm' AND \2", s, flags=re.I)
+    # GOBOX: el Auth es compartido. El backfill de account-sharing (mig. 017)
+    # crea un perfil/cuenta por cada fila de auth.users; sin filtro daría de
+    # alta a TODOS los usuarios de la plataforma GOBOX. Lo acotamos a los
+    # usuarios de wacrm (app='wacrm'), igual que el trigger de alta.
+    s = re.sub(
+        r"(FROM\s+auth\.users\s+u\s+)WHERE(\s+NOT\s+EXISTS\s*\(\s*SELECT\s+1\s+FROM\s+wacrm\.profiles\s+p\s+WHERE\s+p\.user_id\s*=\s*u\.id\s*\))",
+        r"\1WHERE (u.raw_user_meta_data->>'app') = 'wacrm' AND\2",
+        s, flags=re.I)
     return s
 
 HEADER = """-- =====================================================================
